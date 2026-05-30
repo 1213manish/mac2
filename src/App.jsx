@@ -1,29 +1,28 @@
-import NavBar from "./components/NavBar.jsx";
-import Hero from "./components/Hero.jsx";
-import ProductViewer from "./components/ProductViewer.jsx";
 import gsap from 'gsap';
 import { ScrollTrigger } from "gsap/all";
-import Showcase from "./components/Showcase.jsx";
-import Performance from "./components/Performance.jsx";
-import Features from "./components/Features.jsx";
-import Highlights from "./components/Highlights.jsx";
-import Footer from "./components/Footer.jsx";
 
-gsap.registerPlugin(ScrollTrigger)
+import NavigationBar from "./components/NavigationBar.jsx";
+import HeroSection from "./components/HeroSection.jsx";
+import InteractiveProductViewer from "./components/InteractiveProductViewer.jsx";
+import ProductShowcase from "./components/ProductShowcase.jsx";
+import PerformanceMetrics from "./components/PerformanceMetrics.jsx";
+import KeyFeatures from "./components/KeyFeatures.jsx";
+import VisualHighlights from "./components/VisualHighlights.jsx";
+import PageFooter from "./components/PageFooter.jsx";
 
-const App = () => {
+gsap.registerPlugin(ScrollTrigger);
+
+export default function App() {
     return (
         <main>
-            <NavBar />
-            <Hero />
-            <ProductViewer />
-            <Showcase />
-            <Performance />
-            <Features />
-            <Highlights />
-            <Footer />
+            <NavigationBar />
+            <HeroSection />
+            <InteractiveProductViewer />
+            <ProductShowcase />
+            <PerformanceMetrics />
+            <KeyFeatures />
+            <VisualHighlights />
+            <PageFooter />
         </main>
-    )
+    );
 }
-
-export default App

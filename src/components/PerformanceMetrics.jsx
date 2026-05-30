@@ -1,17 +1,17 @@
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
+import { useMediaQuery } from "react-responsive";
 import { performanceImages, performanceImgPositions } from "../constants/index.js";
-import {useMediaQuery} from "react-responsive";
 
-const Performance = () => {
-    const isMobile = useMediaQuery({ query: "(max-width: 1024px)" });
-    const sectionRef = useRef(null);
+export default function PerformanceMetrics() {
+    const isMobileBreakpoint = useMediaQuery({ query: "(max-width: 1024px)" });
+    const performanceSectionRef = useRef(null);
 
     useGSAP(
         () => {
-            const sectionEl = sectionRef.current;
-            if (!sectionEl) return;
+            const sectionElement = performanceSectionRef.current;
+            if (!sectionElement) return;
 
             // Text Animation
             gsap.fromTo(
@@ -31,13 +31,13 @@ const Performance = () => {
                 }
             );
 
-            if (isMobile) return;
+            if (isMobileBreakpoint) return;
 
             // Image Positioning Timeline
-            const tl = gsap.timeline({
+            const imgTimeline = gsap.timeline({
                 defaults: { duration: 2, ease: "power1.inOut", overwrite: "auto" },
                 scrollTrigger: {
-                    trigger: sectionEl,
+                    trigger: sectionElement,
                     start: "top bottom",
                     end: "bottom top",
                     scrub: 1,
@@ -46,35 +46,35 @@ const Performance = () => {
             });
 
             // Position Each Performance Image
-            performanceImgPositions.forEach((item) => {
-                if (item.id === "p5") return;
+            performanceImgPositions.forEach((imageItem) => {
+                if (imageItem.id === "p5") return;
 
-                const selector = `.${item.id}`;
-                const vars = {};
+                const cssSelector = `.${imageItem.id}`;
+                const animationVars = {};
 
-                if (typeof item.left === "number") vars.left = `${item.left}%`;
-                if (typeof item.right === "number") vars.right = `${item.right}%`;
-                if (typeof item.bottom === "number") vars.bottom = `${item.bottom}%`;
+                if (typeof imageItem.left === "number") animationVars.left = `${imageItem.left}%`;
+                if (typeof imageItem.right === "number") animationVars.right = `${imageItem.right}%`;
+                if (typeof imageItem.bottom === "number") animationVars.bottom = `${imageItem.bottom}%`;
 
-                if (item.transform) vars.transform = item.transform;
+                if (imageItem.transform) animationVars.transform = imageItem.transform;
 
-                tl.to(selector, vars, 0);
+                imgTimeline.to(cssSelector, animationVars, 0);
             });
         },
-        { scope: sectionRef, dependencies: [isMobile] }
+        { scope: performanceSectionRef, dependencies: [isMobileBreakpoint] }
     );
 
     return (
-        <section id="performance" ref={sectionRef}>
+        <section id="performance" ref={performanceSectionRef}>
             <h2>Next-level graphics performance. Game on.</h2>
 
              <div className="wrapper">
-                {performanceImages.map((item, index) => (
+                {performanceImages.map((imageItem, idx) => (
                     <img
-                        key={index}
-                        src={item.src}
-                        className={item.id}
-                        alt={item.alt || `Performance Image #${index + 1}`}
+                        key={idx}
+                        src={imageItem.src}
+                        className={imageItem.id}
+                        alt={imageItem.alt || `Performance Image #${idx + 1}`}
                     />
                 ))}
              </div>
@@ -94,6 +94,5 @@ const Performance = () => {
                 </p>
             </div>
         </section>
-    )
+    );
 }
-export default Performance

@@ -1,13 +1,13 @@
-import {useMediaQuery} from "react-responsive";
-import {useGSAP} from "@gsap/react";
+import { useMediaQuery } from "react-responsive";
+import { useGSAP } from "@gsap/react";
 import gsap from 'gsap';
 
-const Showcase = () => {
-    const isTablet = useMediaQuery({ query: '(max-width: 1024px)'});
+export default function ProductShowcase() {
+    const isTabletBreakpoint = useMediaQuery({ query: '(max-width: 1024px)' });
 
     useGSAP(() => {
-        if(!isTablet) {
-            const timeline = gsap.timeline({
+        if (!isTabletBreakpoint) {
+            const showcaseTimeline = gsap.timeline({
                 scrollTrigger: {
                     trigger: '#showcase',
                     start: 'top top',
@@ -17,19 +17,24 @@ const Showcase = () => {
                 }
             });
 
-            timeline
+            showcaseTimeline
                 .to('.mask img', {
                     transform: 'scale(1.1)'
-                }).to('.content', { opacity: 1, y: 0, ease: 'power1.in' });
+                })
+                .to('.content', { 
+                    opacity: 1, 
+                    y: 0, 
+                    ease: 'power1.in' 
+                });
         }
-    }, [isTablet])
+    }, [isTabletBreakpoint]);
 
     return (
         <section id="showcase">
             <div className="media">
                 <video src="/videos/game.mp4" loop muted autoPlay playsInline />
                 <div className="mask">
-                    <img src="/mask-logo.svg" />
+                    <img src="/mask-logo.svg" alt="Apple Mask Logo" />
                 </div>
             </div>
 
@@ -71,6 +76,5 @@ const Showcase = () => {
                 </div>
             </div>
         </section>
-    )
+    );
 }
-export default Showcase

@@ -1,40 +1,41 @@
-import {Canvas} from "@react-three/fiber";
-import StudioLights from "./three/StudioLights.jsx";
-import {features, featureSequence} from "../constants/index.js";
-import clsx from "clsx";
-import {Suspense, useEffect, useRef} from "react";
-import {Html} from "@react-three/drei";
-import MacbookModel from "./models/Macbook.jsx";
-import {useMediaQuery} from "react-responsive";
-import useMacbookStore from "../store/index.js";
-import {useGSAP} from "@gsap/react";
+import { Suspense, useEffect, useRef } from "react";
+import { Canvas } from "@react-three/fiber";
+import { Html } from "@react-three/drei";
+import { useMediaQuery } from "react-responsive";
+import { useGSAP } from "@gsap/react";
 import gsap from 'gsap';
+import clsx from "clsx";
 
-const ModelScroll = () => {
-    const groupRef = useRef(null);
-    const isMobile = useMediaQuery({ query: '(max-width: 1024px)'})
+import StudioLights from "./three/StudioLights.jsx";
+import { features, featureSequence } from "../constants/index.js";
+import MacbookModel from "./models/Macbook.jsx";
+import useMacbookStore from "../store/index.js";
+
+function ScrollableModel() {
+    const parentGroupRef = useRef(null);
+    const isMobileBreakpoint = useMediaQuery({ query: '(max-width: 1024px)' });
     const { setTexture } = useMacbookStore();
 
     // Pre-load all feature videos during component mount
     useEffect(() => {
-        featureSequence.forEach((feature) => {
-            const v = document.createElement('video');
+        featureSequence.forEach((featureItem) => {
+            const videoEl = document.createElement('video');
 
-            Object.assign(v, {
-                src: feature.videoPath,
+            Object.assign(videoEl, {
+                src: featureItem.videoPath,
                 muted: true,
                 playsInline: true,
                 preload: 'auto',
                 crossOrigin: 'anonymous',
             });
 
-            v.load();
-        })
+            videoEl.load();
+        });
     }, []);
 
     useGSAP(() => {
         // 3D MODEL ROTATION ANIMATION
-        const modelTimeline = gsap.timeline({
+        const rotationTimeline = gsap.timeline({
             scrollTrigger: {
                 trigger: '#f-canvas',
                 start: 'top top',
@@ -45,22 +46,22 @@ const ModelScroll = () => {
         });
 
         // SYNC THE FEATURE CONTENT
-        const timeline = gsap.timeline({
+        const contentTimeline = gsap.timeline({
             scrollTrigger: {
                 trigger: '#f-canvas',
                 start: 'top center',
                 end: 'bottom  top',
                 scrub: 1,
             }
-        })
+        });
 
         // 3D SPIN
-        if(groupRef.current) {
-            modelTimeline.to(groupRef.current.rotation, { y: Math.PI * 2, ease: 'power1.inOut'})
+        if (parentGroupRef.current) {
+            rotationTimeline.to(parentGroupRef.current.rotation, { y: Math.PI * 2, ease: 'power1.inOut' });
         }
 
         // Content & Texture Sync
-        timeline
+        contentTimeline
             .call(() => setTexture('/videos/feature-1.mp4'))
             .to('.box1', { opacity: 1, y: 0, delay: 1 })
 
@@ -71,22 +72,22 @@ const ModelScroll = () => {
             .to('.box3', { opacity: 1, y: 0 })
 
             .call(() => setTexture('/videos/feature-4.mp4'))
-            .to('.box4', { opacity: 1, y: 0})
+            .to('.box4', { opacity: 1, y: 0 })
 
             .call(() => setTexture('/videos/feature-5.mp4'))
-            .to('.box5', { opacity: 1, y: 0 })
+            .to('.box5', { opacity: 1, y: 0 });
     }, []);
 
     return (
-        <group ref={groupRef}>
+        <group ref={parentGroupRef}>
             <Suspense fallback={<Html><h1 className="text-white text-3xl uppercase">Loading...</h1></Html>}>
-                <MacbookModel scale={isMobile ? 0.05 : 0.08} position={[0, -1, 0]} />
+                <MacbookModel scale={isMobileBreakpoint ? 0.05 : 0.08} position={[0, -1, 0]} />
             </Suspense>
         </group>
-    )
+    );
 }
 
-const Features = () => {
+export default function KeyFeatures() {
     return (
         <section id="features">
             <h2>See it all in a new light.</h2>
@@ -94,22 +95,20 @@ const Features = () => {
             <Canvas id="f-canvas" camera={{}}>
                 <StudioLights />
                 <ambientLight intensity={0.5} />
-                <ModelScroll />
+                <ScrollableModel />
             </Canvas>
 
             <div className="absolute inset-0">
-                {features.map((feature, index) => (
-                    <div key={feature.id} className={clsx('box', `box${index + 1}`, feature.styles)}>
-                        <img src={feature.icon} alt={feature.highlight} />
+                {features.map((featureItem, idx) => (
+                    <div key={featureItem.id} className={clsx('box', `box${idx + 1}`, featureItem.styles)}>
+                        <img src={featureItem.icon} alt={featureItem.highlight} />
                         <p>
-                            <span className="text-white">{feature.highlight}</span>
-                            {feature.text}
+                            <span className="text-white">{featureItem.highlight}</span>
+                            {featureItem.text}
                         </p>
                     </div>
                 ))}
             </div>
         </section>
-    )
+    );
 }
-
-export default Features
